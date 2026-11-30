@@ -86,6 +86,17 @@ export class NotesScreen {
     await visibleText(title).click();
   }
 
+  async expectEditableNote(title: string, body: string) {
+    await expect(this.back).toBeDisplayed();
+    await expect(visibleText(title)).toBeDisplayed();
+    await $('~Edit').click();
+    if (browser.isIOS) {
+      await expect(this.markdownInput).toHaveAttribute('value', expect.stringContaining(body));
+    } else {
+      await expect(this.markdownInput).toHaveText(expect.stringContaining(body));
+    }
+  }
+
   async expectNote(title: string, body: string) {
     await expect(this.back).toBeDisplayed();
     await expect(visibleText(title)).toBeDisplayed();

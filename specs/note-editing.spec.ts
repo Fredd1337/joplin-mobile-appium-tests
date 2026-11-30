@@ -13,6 +13,6 @@ describe('Joplin note editing', () => {
     await notes.renameNote(originalTitle, updatedTitle);
 
     await notes.openNote(updatedTitle);
-    await notes.expectNote(updatedTitle, body);
+    await notes.expectEditableNote(updatedTitle, body);
   });
 });
