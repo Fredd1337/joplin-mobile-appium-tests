@@ -54,7 +54,7 @@ The runner boots and opens a dedicated iPhone simulator named `Joplin QA` in Dev
 
 ## GitHub Actions
 
-[Checks](https://github.com/Fredd1337/joplin-mobile-appium-tests/actions/workflows/checks.yml) runs TypeScript checks and the Android suite on pushes to `main` and on pull requests. Use **Run workflow** to choose Android, iOS, or both. The iOS job builds the pinned Joplin source on demand. Both device jobs upload Appium logs and available failure screenshots and UI hierarchies.
+Open [Checks](https://github.com/Fredd1337/joplin-mobile-appium-tests/actions/workflows/checks.yml) and choose **Run workflow** to select Android, iOS, or both. TypeScript checks run with every selection. The iOS job builds the pinned Joplin source on demand. Both device jobs upload Appium logs and available failure screenshots and UI hierarchies.
 
 ## VS Code and diagnostics
 
