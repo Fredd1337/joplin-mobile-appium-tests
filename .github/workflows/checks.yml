@@ -48,12 +48,23 @@ jobs:
       - run: npm ci
       - name: Prepare Android emulator
         run: |
-          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           export JAVA_HOME="$JAVA_HOME_17_X64"
+          export ANDROID_HOME="$RUNNER_TEMP/android-sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          printf 'JAVA_HOME=%s\nANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$JAVA_HOME" "$ANDROID_HOME" "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
           sudo chmod 0666 /dev/kvm
+
+          archive="$RUNNER_TEMP/android-command-line-tools.zip"
+          curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip -o "$archive"
+          printf '5fdcc763663eefb86a5b8879697aa6088b041e70  %s\n' "$archive" | sha1sum -c -
+          unzip -q "$archive" -d "$RUNNER_TEMP/android-tools"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          mv "$RUNNER_TEMP/android-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/19.0"
+
+          tools="$ANDROID_HOME/cmdline-tools/19.0/bin"
           image='system-images;android-35;default;x86_64'
-          sdkmanager "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "$image"
-          printf 'no\n' | avdmanager create avd --name Joplin_API_35 --package "$image" --device pixel_7
+          yes | "$tools/sdkmanager" "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "$image"
+          printf 'no\n' | "$tools/avdmanager" create avd --name Joplin_API_35 --package "$image" --device pixel_7
       - run: npm run setup:drivers -- android
       - run: ./scripts/fetch-android-app.sh
       - run: npm run test:android
