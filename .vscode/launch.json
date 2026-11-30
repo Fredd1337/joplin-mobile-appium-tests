@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Joplin: Debug Android smoke",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/run-mobile.mjs",
+      "args": ["android"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": true,
+      "env": { "MOBILE_DEBUG": "1" }
+    },
+    {
+      "name": "Joplin: Debug iOS smoke",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/run-mobile.mjs",
+      "args": ["ios"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": true,
+      "env": { "MOBILE_DEBUG": "1" }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Device suite to run
+        type: choice
+        options: [all, android, ios]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  android:
+    name: Android native E2E
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ANDROID_HEADLESS: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare Android emulator
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          sudo chmod 0666 /dev/kvm
+          image='system-images;android-35;default;x86_64'
+          sdkmanager "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "$image"
+          printf 'no\n' | avdmanager create avd --name Joplin_API_35 --package "$image" --device pixel_7
+      - run: npm run setup:drivers -- android
+      - run: ./scripts/fetch-android-app.sh
+      - run: npm run test:android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: '!cancelled()'
+        with:
+          name: android-appium-logs
+          path: artifacts/android/
+          retention-days: 7
+
+  ios:
+    name: iOS native E2E
+    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'android'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare iOS simulator
+        run: |
+          xcodebuild -version
+          runtime="$(xcrun simctl list runtimes available -j | node -e 'const d=JSON.parse(require("node:fs").readFileSync(0)); const r=d.runtimes.find(r => r.isAvailable && r.version === "27.2" && r.platform === "iOS"); if (!r) throw new Error("iOS 27.2 simulator runtime is missing"); console.log(r.identifier)')"
+          simulator="$(xcrun simctl create "Joplin QA" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")"
+          echo "IOS_UDID=$simulator" >> "$GITHUB_ENV"
+      - run: npm run setup:drivers -- ios
+      - run: brew list pango >/dev/null 2>&1 || brew install pango
+      - run: ./scripts/build-ios-app.sh
+      - run: npm run test:ios
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: '!cancelled()'
+        with:
+          name: ios-appium-logs
+          path: artifacts/ios/
+          retention-days: 7

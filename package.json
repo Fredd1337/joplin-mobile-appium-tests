@@ -1,0 +1,26 @@
+{
+  "name": "joplin-mobile-appium-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.23.4 <23" },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "setup:drivers": "node scripts/install-drivers.mjs",
+    "test:android": "node scripts/run-mobile.mjs android",
+    "test:ios": "node scripts/run-mobile.mjs ios"
+  },
+  "devDependencies": {
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.15.30",
+    "@wdio/appium-service": "9.33.1",
+    "@wdio/cli": "9.33.1",
+    "@wdio/globals": "9.33.1",
+    "@wdio/local-runner": "9.33.1",
+    "@wdio/mocha-framework": "9.33.1",
+    "@wdio/spec-reporter": "9.33.1",
+    "appium": "3.9.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

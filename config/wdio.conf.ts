@@ -1,0 +1,60 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { browser } from '@wdio/globals';
+
+const { MOBILE_PLATFORM: platform, MOBILE_UDID: udid, MOBILE_APP: app } = process.env;
+if ((platform !== 'android' && platform !== 'ios') || !udid || !app) {
+  throw new Error('Start WebdriverIO through npm run test:android or npm run test:ios.');
+}
+
+const isAndroid = platform === 'android';
+const artifacts = join(process.cwd(), 'artifacts', platform);
+
+export const config: WebdriverIO.Config = {
+  runner: 'local',
+  specs: ['../specs/**/*.spec.ts'],
+  maxInstances: 1,
+  hostname: '127.0.0.1',
+  port: 4723,
+  logLevel: 'warn',
+  outputDir: artifacts,
+  services: [['appium', { logPath: artifacts, args: { address: '127.0.0.1' } }]],
+  framework: 'mocha',
+  mochaOpts: { ui: 'bdd', timeout: process.env.MOBILE_DEBUG ? 0 : 120_000 },
+  reporters: ['spec'],
+  waitforTimeout: 15_000,
+  connectionRetryTimeout: 240_000,
+  capabilities: [{
+    platformName: isAndroid ? 'Android' : 'iOS',
+    'appium:automationName': isAndroid ? 'UiAutomator2' : 'XCUITest',
+    'appium:udid': udid,
+    'appium:app': app,
+    'appium:language': 'en',
+    'appium:locale': isAndroid ? 'US' : 'en_US',
+    ...(isAndroid
+      ? { 'appium:fullReset': true, 'appium:autoGrantPermissions': true }
+      // XCUITest reinstalls Joplin with fast reset and keeps the simulator booted.
+      : {
+        'appium:noReset': false,
+        'appium:connectHardwareKeyboard': false,
+        'appium:isHeadless': process.env.CI === 'true',
+        'appium:permissions': JSON.stringify({ 'net.cozic.joplin': { location: 'no' } }),
+      }),
+  }],
+  afterTest: async (_test, _context, { passed }) => {
+    if (passed) return;
+
+    const folder = join(artifacts, new Date().toISOString().replaceAll(':', '-'));
+    await mkdir(folder, { recursive: true });
+    try {
+      await browser.saveScreenshot(join(folder, 'screen.png'));
+    } catch (error) {
+      console.warn('Could not capture the failure screenshot', error);
+    }
+    try {
+      await writeFile(join(folder, 'screen.xml'), await browser.getPageSource());
+    } catch (error) {
+      console.warn('Could not capture the native UI hierarchy', error);
+    }
+  },
+};

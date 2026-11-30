@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Joplin: Run Android smoke",
+      "type": "process",
+      "command": "npm",
+      "args": ["run", "test:android"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Joplin: Run iOS smoke",
+      "type": "process",
+      "command": "npm",
+      "args": ["run", "test:ios"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ]
+}
