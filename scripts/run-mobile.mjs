@@ -21,7 +21,7 @@ async function startAndroid() {
   const adb = requireFile(join(env.ANDROID_HOME, 'platform-tools', 'adb'), 'Install Android SDK Platform-Tools.');
   const emulator = requireFile(join(env.ANDROID_HOME, 'emulator', 'emulator'), 'Install the Android Emulator.');
   const avd = env.ANDROID_AVD || 'Joplin_API_35';
-  if (!run(emulator, ['-list-avds']).split('\n').includes(avd)) {
+  if (!run(emulator, ['-list-avds']).split(/\r?\n/).some((name) => name.trim() === avd)) {
     throw new Error(`AVD "${avd}" is missing. Create it using the README or set ANDROID_AVD.`);
   }
 
@@ -37,7 +37,7 @@ async function startAndroid() {
     console.log(`Opening Android Emulator (${avd})…`);
     const logPath = join(artifacts, 'emulator.log');
     const log = openSync(logPath, 'a');
-    const flags = env.ANDROID_HEADLESS === '1' ? ['-no-window', '-no-audio'] : [];
+    const flags = env.ANDROID_HEADLESS === '1' ? ['-no-window', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader'] : [];
     const process = spawn(emulator, ['-avd', avd, '-no-snapshot', '-no-metrics', ...flags], {
       cwd: root, env, detached: true, stdio: ['ignore', log, log],
     });
