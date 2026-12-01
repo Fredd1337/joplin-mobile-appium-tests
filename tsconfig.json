@@ -8,5 +8,5 @@
     "types": ["node", "mocha", "@wdio/globals/types", "@wdio/mocha-framework"],
     "skipLibCheck": true
   },
-  "include": ["config/**/*.ts", "screens/**/*.ts", "specs/**/*.ts"]
+  "include": ["config/**/*.ts", "screens/**/*.ts", "flows/**/*.ts", "test-data/**/*.ts", "tests/**/*.ts"]
 }

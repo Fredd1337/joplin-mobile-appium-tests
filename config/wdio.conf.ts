@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { browser } from '@wdio/globals';
+import { joplinId } from './joplin.js';
 
 const { MOBILE_PLATFORM: platform, MOBILE_UDID: udid, MOBILE_APP: app } = process.env;
 if ((platform !== 'android' && platform !== 'ios') || !udid || !app) {
@@ -12,7 +13,7 @@ const artifacts = join(process.cwd(), 'artifacts', platform);
 
 export const config: WebdriverIO.Config = {
   runner: 'local',
-  specs: ['../specs/**/*.spec.ts'],
+  specs: ['../tests/**/*.spec.ts'],
   maxInstances: 1,
   hostname: '127.0.0.1',
   port: 4723,
@@ -38,7 +39,9 @@ export const config: WebdriverIO.Config = {
         'appium:noReset': false,
         'appium:connectHardwareKeyboard': false,
         'appium:isHeadless': process.env.CI === 'true',
-        'appium:permissions': JSON.stringify({ 'net.cozic.joplin': { location: 'no' } }),
+        // Fast XCTest typing drops characters on slower hosted simulators.
+        'appium:maxTypingFrequency': 15,
+        'appium:permissions': JSON.stringify({ [joplinId]: { location: 'no' } }),
       }),
   }],
   afterTest: async (_test, _context, { passed }) => {

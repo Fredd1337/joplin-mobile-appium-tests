@@ -8,11 +8,16 @@ Each spec uses a fresh Joplin installation and creates its own synthetic note th
 
 | Scenario | Verified outcome | Android | iOS |
 | --- | --- | --- | --- |
-| [Process restart](specs/note-persistence.spec.ts) | The title and body survive terminating and relaunching Joplin. | ✓ | ✓ |
-| [Edit a note](specs/note-editing.spec.ts) | The new title survives reopening, the old title disappears from the list, and the body is preserved. | ✓ | ✓ |
-| [Local search](specs/note-search.spec.ts) | The note appears for a matching term, disappears for a nonmatching term, and returns when the term is restored. | ✓ | ✓ |
+| [Process restart](tests/notes/note-persistence.spec.ts) | The title and body survive terminating and relaunching Joplin. | ✓ | ✓ |
+| [Edit a note](tests/notes/note-editing.spec.ts) | The new title survives reopening, the old title disappears from the list, and the body is preserved. | ✓ | ✓ |
+| [Local search](tests/notes/note-search.spec.ts) | The note appears for a matching term, disappears for a nonmatching term, and returns when the term is restored. | ✓ | ✓ |
 
-Local runs use Android 35 (ARM64) and iOS 27.2 with Xcode 27.2. The [shared screen object](screens/notes.screen.ts) keeps native locator differences in one place. [WebdriverIO](config/wdio.conf.ts) starts Appium and opens a separate session per spec.
+Local runs use Android 35 (ARM64) and iOS 27.2 with Xcode 27.2. [WebdriverIO](config/wdio.conf.ts) starts Appium and opens a separate session per spec.
+
+- [Tests](tests/notes) describe the user scenarios.
+- [Notes flow](flows/notes.flow.ts) coordinates actions and verifies outcomes.
+- [Screen objects](screens/notes) own native selectors and interactions for the list, editor, and search.
+- [Test data](test-data/notes.ts) generates unique records for independent runs.
 
 ## Run on Android
 
