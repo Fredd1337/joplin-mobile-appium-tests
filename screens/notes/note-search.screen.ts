@@ -1,5 +1,5 @@
 import { $, browser } from '@wdio/globals';
-import { noteText } from './native-text.js';
+import { enterText, noteText } from './native-text.js';
 
 export class NoteSearchScreen {
   get searchInput() {
@@ -13,6 +13,6 @@ export class NoteSearchScreen {
   }
 
   async searchFor(query: string) {
-    await this.searchInput.setValue(query);
+    await enterText(this.searchInput, query);
   }
 }

@@ -1,5 +1,5 @@
 import { $, browser } from '@wdio/globals';
-import { noteText } from './native-text.js';
+import { enterText, noteText } from './native-text.js';
 
 export class NoteEditorScreen {
   get backButton() { return $('~Back'); }
@@ -29,7 +29,7 @@ export class NoteEditorScreen {
   async enterTitle(title: string) {
     const input = this.titleInput;
     await input.click();
-    await input.setValue(title);
+    await enterText(input, title);
   }
 
   async enterMarkdown(body: string) {

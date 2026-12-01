@@ -9,6 +9,8 @@ if ((platform !== 'android' && platform !== 'ios') || !udid || !app) {
 }
 
 const isAndroid = platform === 'android';
+const isIosCI = !isAndroid && process.env.CI === 'true';
+const prebuiltWda = process.env.IOS_WDA_APP;
 const artifacts = join(process.cwd(), 'artifacts', platform);
 
 export const config: WebdriverIO.Config = {
@@ -24,7 +26,8 @@ export const config: WebdriverIO.Config = {
   mochaOpts: { ui: 'bdd', timeout: process.env.MOBILE_DEBUG ? 0 : 120_000 },
   reporters: ['spec'],
   waitforTimeout: 15_000,
-  connectionRetryTimeout: 240_000,
+  connectionRetryTimeout: isIosCI ? 180_000 : 240_000,
+  ...(isIosCI ? { connectionRetryCount: 0 } : {}),
   capabilities: [{
     platformName: isAndroid ? 'Android' : 'iOS',
     'appium:automationName': isAndroid ? 'UiAutomator2' : 'XCUITest',
@@ -38,9 +41,14 @@ export const config: WebdriverIO.Config = {
       : {
         'appium:noReset': false,
         'appium:connectHardwareKeyboard': false,
-        'appium:isHeadless': process.env.CI === 'true',
+        'appium:isHeadless': isIosCI,
+        ...(prebuiltWda ? {
+          'appium:usePreinstalledWDA': true,
+          'appium:prebuiltWDAPath': prebuiltWda,
+          'appium:wdaLaunchTimeout': 90_000,
+        } : {}),
         // Fast XCTest typing drops characters on slower hosted simulators.
-        'appium:maxTypingFrequency': 15,
+        'appium:maxTypingFrequency': isIosCI ? 8 : 15,
         'appium:permissions': JSON.stringify({ [joplinId]: { location: 'no' } }),
       }),
   }],

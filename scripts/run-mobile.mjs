@@ -8,7 +8,7 @@ const [platform, ...wdioArgs] = process.argv.slice(2);
 const artifacts = join(root, 'artifacts', platform || 'mobile');
 
 function run(command, args, options = {}) {
-  return execFileSync(command, args, { cwd: root, env, encoding: 'utf8', ...options }).trim();
+  return execFileSync(command, args, { cwd: root, env, encoding: 'utf8', ...options })?.trim() ?? '';
 }
 
 function requireFile(path, hint) {
@@ -86,9 +86,15 @@ function startIos() {
     }
   }
 
-  console.log(`Opening iOS Simulator (${device.name})…`);
-  if (device.state !== 'Booted') run('xcrun', ['simctl', 'boot', device.udid]);
-  run('xcrun', ['simctl', 'bootstatus', device.udid], { timeout: 300_000 });
+  console.log(`Preparing iOS Simulator (${device.name}, ${device.state})…`);
+  if (device.state !== 'Booted') {
+    run('xcrun', ['simctl', 'boot', device.udid], { timeout: 90_000 });
+  }
+  run('xcrun', ['simctl', 'bootstatus', device.udid], {
+    timeout: 300_000,
+    stdio: ['ignore', 'inherit', 'inherit'],
+  });
+  console.log(`iOS Simulator ready (${device.name}). Starting WebdriverIO…`);
   if (env.CI !== 'true') {
     const developerDir = env.DEVELOPER_DIR || run('xcode-select', ['-p']);
     const deviceHub = join(developerDir, '..', 'Applications', 'DeviceHub.app');
