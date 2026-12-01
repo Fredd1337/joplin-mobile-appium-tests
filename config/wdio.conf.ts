@@ -12,6 +12,7 @@ const isAndroid = platform === 'android';
 const isIosCI = !isAndroid && process.env.CI === 'true';
 const prebuiltWda = process.env.IOS_WDA_APP;
 const artifacts = join(process.cwd(), 'artifacts', platform);
+let sessionStartedAt = 0;
 
 export const config: WebdriverIO.Config = {
   runner: 'local',
@@ -27,7 +28,17 @@ export const config: WebdriverIO.Config = {
   reporters: ['spec'],
   waitforTimeout: 15_000,
   connectionRetryTimeout: isIosCI ? 180_000 : 240_000,
-  ...(isIosCI ? { connectionRetryCount: 0 } : {}),
+  ...(isIosCI ? {
+    connectionRetryCount: 0,
+    beforeSession: () => {
+      sessionStartedAt = performance.now();
+      console.log('Creating iOS Appium session…');
+    },
+    before: () => {
+      const seconds = ((performance.now() - sessionStartedAt) / 1000).toFixed(1);
+      console.log(`iOS Appium session ready after ${seconds}s.`);
+    },
+  } : {}),
   capabilities: [{
     platformName: isAndroid ? 'Android' : 'iOS',
     'appium:automationName': isAndroid ? 'UiAutomator2' : 'XCUITest',

@@ -83,7 +83,7 @@ jobs:
     name: iOS native E2E
     if: inputs.platform != 'android'
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       IOS_WDA_APP: ${{ github.workspace }}/.local/wda-app/WebDriverAgentRunner-Runner.app
@@ -96,7 +96,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - name: Prepare iOS simulator
+      - name: Select iOS simulator
         id: ios-toolchain
         run: |
           xcode_version="$(xcodebuild -version)"
@@ -165,8 +165,11 @@ jobs:
         with:
           path: ${{ env.IOS_WDA_APP }}
           key: ${{ steps.wda.outputs.cache-primary-key }}
+      - name: Boot iOS simulator
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "$IOS_UDID" -b
       - name: Run iOS tests
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: npm run test:ios
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()

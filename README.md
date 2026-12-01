@@ -59,7 +59,7 @@ The runner boots and opens a dedicated iPhone simulator named `Joplin QA` in Dev
 
 ## GitHub Actions
 
-Open [Checks](https://github.com/Fredd1337/joplin-mobile-appium-tests/actions/workflows/checks.yml) and choose **Run workflow** to select Android, iOS, or both. TypeScript checks run with every selection. The iOS job restores a cached Joplin simulator build when available. A cache miss builds the pinned source and saves the verified app before running the tests. The cache key covers the Xcode build, runner architecture, Node version file, and build script, which pins the Joplin revision. The iOS job also builds and caches WebDriverAgent separately so test sessions can launch the prepared runner. Both device jobs upload Appium logs and available failure screenshots and UI hierarchies.
+Open [Checks](https://github.com/Fredd1337/joplin-mobile-appium-tests/actions/workflows/checks.yml) and choose **Run workflow** to select Android, iOS, or both. TypeScript checks run with every selection. The iOS job restores a cached Joplin simulator build when available. A cache miss builds the pinned source and saves the verified app before running the tests. The cache key covers the Xcode build, runner architecture, Node version file, and build script, which pins the Joplin revision. The iOS job also builds and caches WebDriverAgent separately so test sessions can launch the prepared runner. The iOS workflow gives simulator boot and test execution separate limits and logs how long each Appium session takes to start. Both device jobs upload Appium logs and available failure screenshots and UI hierarchies.
 
 ## VS Code and diagnostics
 
